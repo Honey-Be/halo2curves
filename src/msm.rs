@@ -554,7 +554,7 @@ mod test {
     use core::ops::Neg;
     use ff::{Field, PrimeField};
     use group::{Curve, Group};
-    use rand_core::OsRng;
+    
 
     use crate::bn256::{Fr, G1Affine, G1};
     #[cfg(feature = "std")]
@@ -593,8 +593,8 @@ mod test {
 
         let (scalars, points): (Vec<_>, Vec<_>) = (0..10)
             .map(|_| {
-                let scalar = Fr::random(OsRng);
-                let point = G1Affine::random(OsRng);
+                let scalar = Fr::random(&mut rand::rng());
+                let point = G1Affine::random(rand::rng());
                 (scalar, point)
             })
             .unzip();

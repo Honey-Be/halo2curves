@@ -7,7 +7,7 @@ macro_rules! curve_testing_suite {
                 assert!(bool::from($c::generator().is_on_curve()));
 
                 for _ in 0..100 {
-                    let point = $c::random(OsRng);
+                    let point = $c::random(&mut rand::rng());
                     assert!(bool::from(point.is_on_curve()));
                     let affine_point: <$c as CurveExt>::AffineExt = point.into();
                     assert!(bool::from(affine_point.is_on_curve()));
@@ -26,8 +26,8 @@ macro_rules! curve_testing_suite {
                 assert!(b != a);
 
                 for _ in 0..100 {
-                    let a = $c::random(OsRng);
-                    let b = $c::random(OsRng);
+                    let a = $c::random(&mut rand::rng());
+                    let b = $c::random(&mut rand::rng());
 
                     assert!(a == a);
                     assert!(b == b);
@@ -67,6 +67,7 @@ macro_rules! curve_testing_suite {
 
         macro_rules! projective_addition {
             ($c: ident) => {
+                let mut mrng = rand::rng();
                 let a = $c::identity();
                 let b = $c::identity();
                 let c = a + b;
@@ -81,7 +82,7 @@ macro_rules! curve_testing_suite {
                 assert!(bool::from(a.is_on_curve()));
                 assert!(bool::from(a.is_identity()));
 
-                let a = $c::random(OsRng);
+                let a = $c::random(&mut mrng);
                 assert!(a == a + $c::identity());
                 assert!(a == $c::identity() + a);
                 assert!(-a == $c::identity() - a);
@@ -96,12 +97,12 @@ macro_rules! curve_testing_suite {
                 assert!(bool::from(c.is_on_curve()));
                 assert_eq!(a, $c::generator() + $c::generator());
 
-                let a = $c::random(OsRng);
+                let a = $c::random(&mut mrng);
                 assert!(a.double() - a == a);
 
-                let a = $c::random(OsRng);
-                let b = $c::random(OsRng);
-                let c = $c::random(OsRng);
+                let a = $c::random(&mut mrng);
+                let b = $c::random(&mut mrng);
+                let c = $c::random(&mut mrng);
                 assert!(a + b == b + a);
                 assert!(a - b == -(b - a));
                 assert!(c + (a + b) == a + (c + b));
@@ -126,6 +127,7 @@ macro_rules! curve_testing_suite {
 
         macro_rules! mixed_addition {
             ($c: ident) => {
+                let mut mrng = rand::rng();
                 let a = $c::identity();
                 let b = <$c as group::Curve>::AffineRepr::identity();
                 let c = a + b;
@@ -144,14 +146,14 @@ macro_rules! curve_testing_suite {
                 assert!(bool::from(a.is_on_curve()));
                 assert!(bool::from(a.is_identity()));
 
-                let a: <$c as CurveExt>::AffineExt = $c::random(OsRng).into();
+                let a: <$c as CurveExt>::AffineExt = $c::random(&mut mrng).into();
                 assert!(a.to_curve() == a + <$c as CurveExt>::AffineExt::identity());
 
-                let a = $c::random(OsRng);
+                let a = $c::random(&mut mrng);
                 assert!(a.double() - a == a);
 
-                let a = $c::random(OsRng);
-                let b: <$c as CurveExt>::AffineExt = $c::random(OsRng).into();
+                let a = $c::random(&mut mrng);
+                let b: <$c as CurveExt>::AffineExt = $c::random(&mut mrng).into();
                 let c0 = a + b;
                 let c1 = a + $c::from(b);
                 assert_eq!(c0, c1);
@@ -160,14 +162,15 @@ macro_rules! curve_testing_suite {
 
         macro_rules! multiplication {
             ($c: ident) => {
+                let mut mrng = rand::rng();
                 for _ in 1..1000 {
-                    let s1 = <$c as CurveExt>::ScalarExt::random(OsRng);
-                    let s2 = <$c as CurveExt>::ScalarExt::random(OsRng);
+                    let s1 = <$c as CurveExt>::ScalarExt::random(&mut mrng);
+                    let s2 = <$c as CurveExt>::ScalarExt::random(&mut mrng);
 
                     let t0 = $c::identity() * s1;
                     assert!(bool::from(t0.is_identity()));
 
-                    let a = $c::random(OsRng);
+                    let a = $c::random(&mut mrng);
                     let t0 = a * <$c as CurveExt>::ScalarExt::ONE;
                     assert_eq!(a, t0);
 
@@ -251,8 +254,10 @@ macro_rules! curve_testing_suite {
                     .is_identity()
                 ));
 
+                let mut mrng = rand::rng();
+
                 for _ in 0..100 {
-                    let projective_point = $c::random(OsRng);
+                    let projective_point = $c::random(&mut mrng);
                     let affine_point: <$c as CurveExt>::AffineExt = projective_point.into();
 
                     // Compressed format tests
@@ -402,10 +407,10 @@ macro_rules! curve_testing_suite {
     ($($curve: ident),*, "clear_cofactor") => {
         #[test]
         fn test_cofactor_clearing() {
-            use rand_core::OsRng;
+            
             $(
                 for _ in 0..50 {
-                let point = $curve::random(OsRng);
+                let point = $curve::random(&mut rand::rng());
                 assert!(bool::from(point.is_on_curve()));
                 use group::cofactor::CofactorGroup;
                 assert!(bool::from(point.is_torsion_free()));
@@ -418,13 +423,13 @@ macro_rules! curve_testing_suite {
     ($($curve: ident),*, "endo_consistency") => {
         #[test]
         fn test_endo_consistency() {
-            use rand_core::OsRng;
+            
             $(
                 let g = $curve::generator();
                 assert_eq!(g * <$curve as CurveExt>::ScalarExt::ZETA, g.endo());
-
+                let mut rng = rand::rng();
                 for _ in 0..100 {
-                    let g = $curve::random(OsRng);
+                    let g = $curve::random(&mut rng);
                     assert_eq!(g * <$curve as CurveExt>::ScalarExt::ZETA, g.endo());
                 }
             )*
@@ -434,7 +439,7 @@ macro_rules! curve_testing_suite {
     ($curve: ident, "endo" $(, $z_other_raw: expr)*) => {
         #[test]
         fn test_endo() {
-            use rand_core::OsRng;
+            
 
             let z_impl = <$curve as CurveExt>::ScalarExt::ZETA;
             assert_eq!(z_impl * z_impl + z_impl, -<$curve as CurveExt>::ScalarExt::ONE);
@@ -443,8 +448,10 @@ macro_rules! curve_testing_suite {
                 assert_eq!(z_other * z_other + z_other, -<$curve as CurveExt>::ScalarExt::ONE);
             )*
 
+            let mut rng = rand::rng();
+
             for _ in 0..100000 {
-                let k = <$curve as CurveExt>::ScalarExt::random(OsRng);
+                let k = <$curve as CurveExt>::ScalarExt::random(&mut rng);
                 let (k1, k1_neg, k2, k2_neg) = $curve::decompose_scalar(&k);
                 if k1_neg & k2_neg {
                     assert_eq!(k, -<$curve as CurveExt>::ScalarExt::from_u128(k1) + <$curve as CurveExt>::ScalarExt::ZETA * <$curve as CurveExt>::ScalarExt::from_u128(k2))
@@ -463,7 +470,7 @@ macro_rules! curve_testing_suite {
         #[test]
         fn ecdsa_example() {
             use ff::FromUniformBytes;
-            use rand_core::OsRng;
+            
 
             fn mod_n(x: <$curve as CurveExt>::Base) -> <$curve as CurveExt>::ScalarExt {
                 let mut x_repr = [0u8; 32];
@@ -475,18 +482,20 @@ macro_rules! curve_testing_suite {
 
             let g = $curve::generator();
 
+            let mut rng = rand::rng();
+
             for _ in 0..1000 {
                 // Generate a key pair
-                let sk = <$curve as CurveExt>::ScalarExt::random(OsRng);
+                let sk = <$curve as CurveExt>::ScalarExt::random(&mut rng);
                 let pk = (g * sk).to_affine();
 
                 // Generate a valid signature
                 // Suppose `m_hash` is the message hash
-                let msg_hash = <$curve as CurveExt>::ScalarExt::random(OsRng);
+                let msg_hash = <$curve as CurveExt>::ScalarExt::random(&mut rng);
 
                 let (r, s) = {
                     // Draw arandomness
-                    let k = <$curve as CurveExt>::ScalarExt::random(OsRng);
+                    let k = <$curve as CurveExt>::ScalarExt::random(&mut rng);
                     let k_inv = k.invert().unwrap();
 
                     // Calculate `r`

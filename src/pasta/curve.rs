@@ -38,16 +38,16 @@ endo!(Pallas, Fq, ENDO_PARAMS_EP);
 
 #[cfg(test)]
 mod test {
-    use rand_core::OsRng;
+    
 
     use super::*;
 
     #[test]
     fn test_endo() {
         use ff::Field;
-
+        let mut rng = rand::rng();
         for _ in 0..100000 {
-            let k = Fp::random(OsRng);
+            let k = Fp::random(&mut rng);
             let (k1, k1_neg, k2, k2_neg) = Vesta::decompose_scalar(&k);
             if k1_neg & k2_neg {
                 assert_eq!(k, -Fp::from_u128(k1) + Fp::ZETA * Fp::from_u128(k2))
@@ -61,7 +61,7 @@ mod test {
         }
 
         for _ in 0..100000 {
-            let k = Fp::random(OsRng);
+            let k = Fp::random(&mut rng);
             let (k1, k1_neg, k2, k2_neg) = Vesta::decompose_scalar(&k);
             if k1_neg & k2_neg {
                 assert_eq!(k, -Fp::from_u128(k1) + Fp::ZETA * Fp::from_u128(k2))

@@ -242,9 +242,9 @@ macro_rules! impl_gt {
         impl Group for $target {
             type Scalar = $scalar;
 
-            fn random(rng: impl RngCore) -> Self {
+            fn random(mut rng: impl RngCore) -> Self {
                 use ff::Field;
-                $base::random(rng).final_exponentiation()
+                $base::random(&mut rng).final_exponentiation()
             }
 
             fn identity() -> Self {

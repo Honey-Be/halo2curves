@@ -55,8 +55,10 @@ macro_rules! test_pairing {
         fn test_bilinearity() {
             use $crate::ff::Field;
 
-            let a = $scalar::random(OsRng);
-            let b = $scalar::random(OsRng);
+            let mut rng = rand::rng();
+
+            let a = $scalar::random(&mut rng);
+            let b = $scalar::random(&mut rng);
 
             let g1 = $g1::generator();
             let g2 = $g2::generator();
@@ -76,9 +78,10 @@ macro_rules! test_pairing {
 
         #[test]
         pub fn engine_tests() {
+            let mut rng = rand::rng();
             for _ in 0..10 {
-                let a: $g1affine = $g1::random(OsRng).into();
-                let b: $g2affine = $g2::random(OsRng).into();
+                let a: $g1affine = $g1::random(&mut rng).into();
+                let b: $g2affine = $g2::random(&mut rng).into();
 
                 assert!(a.pairing_with(&b) == b.pairing_with(&a));
             }
@@ -87,10 +90,10 @@ macro_rules! test_pairing {
                 let z1 = $g1affine::identity();
                 let z2 = $g2affine::identity();
 
-                let a = $g1::random(OsRng).into();
-                let b = $g2::random(OsRng).into();
-                let c = $g1::random(OsRng).into();
-                let d = $g2::random(OsRng).into();
+                let a = $g1::random(&mut rng).into();
+                let b = $g2::random(&mut rng).into();
+                let c = $g1::random(&mut rng).into();
+                let d = $g2::random(&mut rng).into();
 
                 assert_eq!(
                     $base::one(),
@@ -121,11 +124,13 @@ macro_rules! test_pairing {
             #[cfg(not(feature = "std"))]
             use alloc::vec::Vec;
 
+            let mut rng = rand::rng();
+
             let n = 10;
             let g1 = $g1::generator().to_affine();
             let g2 = $g2::generator().to_affine();
             let scalars = (0..n)
-                .map(|_| ($scalar::random(OsRng), $scalar::random(OsRng)))
+                .map(|_| ($scalar::random(&mut rng), $scalar::random(&mut rng)))
                 .collect::<Vec<_>>();
             let terms = scalars
                 .iter()

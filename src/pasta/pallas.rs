@@ -74,7 +74,7 @@ impl Pallas {
 mod test {
 
     use group::UncompressedEncoding;
-    use rand_core::OsRng;
+    
 
     use super::*;
     use crate::curve_testing_suite;

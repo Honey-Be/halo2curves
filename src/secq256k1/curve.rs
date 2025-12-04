@@ -89,7 +89,7 @@ mod test {
     use crate::serde::SerdeObject;
 
     use group::UncompressedEncoding;
-    use rand_core::OsRng;
+    
 
     use super::*;
 

@@ -194,11 +194,11 @@ where
     const ZERO: Self = Self::zero();
     const ONE: Self = Self::one();
 
-    fn random(mut rng: impl rand_core::RngCore) -> Self {
+    fn random<R: rand_core::RngCore + ?Sized>(rng: &mut R) -> Self {
         Self::new(
-            F::random(&mut rng),
-            F::random(&mut rng),
-            F::random(&mut rng),
+            F::random(rng),
+            F::random(rng),
+            F::random(rng),
         )
     }
 
@@ -235,6 +235,14 @@ where
             c1: t * c1,
             c2: t * c2,
         })
+    }
+    
+    fn try_from_rng<R: rand::TryRngCore + ?Sized>(rng: &mut R) -> Result<Self, R::Error> {
+        Ok(Self::new(
+            F::try_from_rng(rng)?,
+            F::try_from_rng(rng)?,
+            F::try_from_rng(rng)?,
+        ))
     }
 }
 

@@ -389,10 +389,16 @@ pub(crate) fn impl_field(input: TokenStream) -> TokenStream {
             const ZERO: Self = Self::zero();
             const ONE: Self = Self::one();
 
-            fn random(mut rng: impl RngCore) -> Self {
+            fn random<R: RngCore + ?Sized>(rng: &mut R) -> Self {
                 let mut wide = [0u8; Self::SIZE * 2];
                 rng.fill_bytes(&mut wide);
                 <#field as ff::FromUniformBytes<{ #field::SIZE * 2 }>>::from_uniform_bytes(&wide)
+            }
+
+            fn try_from_rng<R: rand_core::TryRngCore + ?Sized>(rng: &mut R) -> Result<Self, R::Error> {
+                let mut wide = [0u8; Self::SIZE * 2];
+                rng.try_fill_bytes(&mut wide)?;
+                Ok(<#field as ff::FromUniformBytes<{ #field::SIZE * 2 }>>::from_uniform_bytes(&wide))
             }
 
             #[inline(always)]

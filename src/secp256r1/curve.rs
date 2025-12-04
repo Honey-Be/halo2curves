@@ -115,7 +115,7 @@ pub(crate) fn hash_to_curve<'a>(
 #[cfg(test)]
 mod test {
     use group::UncompressedEncoding;
-    use rand_core::OsRng;
+    
 
     use super::*;
     #[cfg(feature = "std")]

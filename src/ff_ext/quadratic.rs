@@ -281,8 +281,8 @@ where
     const ZERO: Self = Self::zero();
     const ONE: Self = Self::one();
 
-    fn random(mut rng: impl rand_core::RngCore) -> Self {
-        Self::new(F::random(&mut rng), F::random(&mut rng))
+    fn random<R: rand_core::RngCore + ?Sized>(rng: &mut R) -> Self {
+        Self::new(F::random(rng), F::random(rng))
     }
 
     fn is_zero(&self) -> subtle::Choice {
@@ -321,6 +321,10 @@ where
             c0: self.c0 * t,
             c1: self.c1 * -t,
         })
+    }
+    
+    fn try_from_rng<R: rand::TryRngCore + ?Sized>(rng: &mut R) -> Result<Self, R::Error> {
+        Ok(Self::new(F::try_from_rng(rng)?, F::try_from_rng(rng)?))
     }
 }
 

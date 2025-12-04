@@ -88,7 +88,7 @@ mod test {
 
     #[test]
     fn test_fq2_mul_nonresidue() {
-        let e = Fq2::random(rand_core::OsRng);
+        let e = Fq2::random(&mut rand::rng());
         let a0 = e.mul_by_nonresidue();
         let a1 = e * Fq2::NON_RESIDUE;
         assert_eq!(a0, a1);

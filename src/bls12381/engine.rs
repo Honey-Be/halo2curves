@@ -129,7 +129,6 @@ mod test {
     use ff::Field;
     use group::{prime::PrimeCurveAffine, Curve, Group};
     use pairing::{Engine as _, MillerLoopResult, PairingCurveAffine};
-    use rand_core::OsRng;
 
     use super::{
         super::{Bls12381, Fr, G1, G2},

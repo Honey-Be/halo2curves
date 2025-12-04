@@ -266,7 +266,7 @@ impl G2 {
 #[cfg(test)]
 mod test {
     use group::UncompressedEncoding;
-    use rand_core::OsRng;
+    
 
     use super::*;
     #[cfg(feature = "std")]

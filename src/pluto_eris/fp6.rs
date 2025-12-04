@@ -280,7 +280,7 @@ mod test {
 
     #[test]
     fn test_fp6_mul_nonresidue() {
-        let e = Fp6::random(rand_core::OsRng);
+        let e = Fp6::random(&mut rand::rng());
         let a0 = e.mul_by_nonresidue();
         let a1 = e * Fp6::NON_RESIDUE;
 
